@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings - SafarNaama India{% endblock %}
+
+{% block content %}
+<div class="bookings-section">
+    <div class="bookings-header">
+        <h2>My Trips</h2>
+        <p>All your upcoming flights, trains, buses, hotels, and packages.</p>
+    </div>
+
+    <!-- Flight Bookings -->
+    {% if flights %}
+    <div class="booking-category">
+        <h3><i class="fa-solid fa-plane"></i> Flights</h3>
+        <div class="bookings-list">
+            {% for flight in flights %}
+            <div class="booking-item">
+                <div class="booking-icon-container">
+                    <i class="fa-solid fa-plane-departure"></i>
+                </div>
+                <div class="booking-info">
+                    <span class="provider-badge">{{ flight.provider }}</span>
+                    <h4>{{ flight.origin }} <i class="fa-solid fa-arrow-right"
+                            style="margin: 0 10px; font-size: 0.8em; color: var(--text-muted);"></i> {{
+                        flight.destination }}</h4>
+                    <span class="booking-detail"><i class="fa-regular fa-calendar"></i> Departure: <strong>{{
+                            flight.date.strftime('%B %d, %Y') }}</strong></span>
+                    <span class="booking-detail"><i class="fa-solid fa-users"></i> Passengers: <strong>{{
+                            flight.passengers }}</strong></span>
+                </div>
+                <div class="booking-status"
+                    style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <span class="status-badge">Confirmed</span>
+                    <span class="paid-amount">₹{{ "%.2f"|format(flight.price) }}</span>
+                    <a href="{{ url_for('download_ticket', b_type='flight', booking_id=flight.id) }}"
+                        class="btn-primary"
+                        style="padding: 5px 10px; font-size: 0.8rem; margin-top: 10px; display: inline-block;">Download
+                        Ticket</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Train Bookings -->
+    {% if trains %}
+    <div class="booking-category">
+        <h3><i class="fa-solid fa-train"></i> Trains</h3>
+        <div class="bookings-list">
+            {% for train in trains %}
+            <div class="booking-item">
+                <div class="booking-icon-container">
+                    <i class="fa-solid fa-train-subway"></i>
+                </div>
+                <div class="booking-info">
+                    <span class="provider-badge">{{ train.provider }}</span>
+                    <h4>{{ train.origin }} <i class="fa-solid fa-arrow-right"
+                            style="margin: 0 10px; font-size: 0.8em; color: var(--text-muted);"></i> {{
+                        train.destination }}</h4>
+                    <span class="booking-detail"><i class="fa-regular fa-calendar"></i> Date: <strong>{{
+                            train.date.strftime('%B %d, %Y') }}</strong></span>
+                    <span class="booking-detail"><i class="fa-solid fa-ticket"></i> Class: <strong>{{ train.train_class
+                            }}</strong></span>
+                </div>
+                <div class="booking-status"
+                    style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <span class="status-badge">Confirmed</span>
+                    <span class="paid-amount">₹{{ "%.2f"|format(train.price) }}</span>
+                    <a href="{{ url_for('download_ticket', b_type='train', booking_id=train.id) }}" class="btn-primary"
+                        style="padding: 5px 10px; font-size: 0.8rem; margin-top: 10px; display: inline-block;">Download
+                        Ticket</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bus Bookings -->
+    {% if buses %}
+    <div class="booking-category">
+        <h3><i class="fa-solid fa-bus"></i> Buses</h3>
+        <div class="bookings-list">
+            {% for bus in buses %}
+            <div class="booking-item">
+                <div class="booking-icon-container">
+                    <i class="fa-solid fa-bus-simple"></i>
+                </div>
+                <div class="booking-info">
+                    <span class="provider-badge">{{ bus.provider }}</span>
+                    <h4>{{ bus.origin }} <i class="fa-solid fa-arrow-right"
+                            style="margin: 0 10px; font-size: 0.8em; color: var(--text-muted);"></i> {{ bus.destination
+                        }}</h4>
+                    <span class="booking-detail"><i class="fa-regular fa-calendar"></i> Date: <strong>{{
+                            bus.date.strftime('%B %d, %Y') }}</strong></span>
+                </div>
+                <div class="booking-status"
+                    style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <span class="status-badge">Confirmed</span>
+                    <span class="paid-amount">₹{{ "%.2f"|format(bus.price) }}</span>
+                    <a href="{{ url_for('download_ticket', b_type='bus', booking_id=bus.id) }}" class="btn-primary"
+                        style="padding: 5px 10px; font-size: 0.8rem; margin-top: 10px; display: inline-block;">Download
+                        Ticket</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hotel Bookings -->
+    {% if hotels %}
+    <div class="booking-category">
+        <h3><i class="fa-solid fa-bed"></i> Hotels</h3>
+        <div class="bookings-list">
+            {% for hotel in hotels %}
+            <div class="booking-item">
+                <div class="booking-icon-container">
+                    <i class="fa-solid fa-hotel"></i>
+                </div>
+                <div class="booking-info">
+                    <span class="provider-badge">{{ hotel.provider }}</span>
+                    <h4>Stay in {{ hotel.city }}</h4>
+                    <span class="booking-detail"><i class="fa-regular fa-calendar-check"></i> Check-in: <strong>{{
+                            hotel.check_in.strftime('%B %d, %Y') }}</strong></span>
+                    <span class="booking-detail"><i class="fa-regular fa-calendar-minus"></i> Check-out: <strong>{{
+                            hotel.check_out.strftime('%B %d, %Y') }}</strong></span>
+                    <span class="booking-detail"><i class="fa-solid fa-users"></i> Guests: <strong>{{ hotel.guests
+                            }}</strong></span>
+                </div>
+                <div class="booking-status"
+                    style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <span class="status-badge">Confirmed</span>
+                    <span class="paid-amount">₹{{ "%.2f"|format(hotel.price) }}</span>
+                    <a href="{{ url_for('download_ticket', b_type='hotel', booking_id=hotel.id) }}" class="btn-primary"
+                        style="padding: 5px 10px; font-size: 0.8rem; margin-top: 10px; display: inline-block;">Download
+                        Ticket</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Package Bookings -->
+    {% if packages %}
+    <div class="booking-category">
+        <h3><i class="fa-solid fa-map-location-dot"></i> Destination Packages</h3>
+        <div class="bookings-list">
+            {% for package in packages %}
+            <div class="booking-item">
+                <div class="booking-img" style="background-image: url('{{ package.destination.image_url }}');"></div>
+                <div class="booking-info">
+                    <h4>{{ package.destination.name }}</h4>
+                    <span class="booking-detail"><i class="fa-regular fa-clock"></i> Booked on: <strong>{{
+                            package.booking_date.strftime('%B %d, %Y') }}</strong></span>
+                </div>
+                <div class="booking-status"
+                    style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center;">
+                    <span class="status-badge">Confirmed</span>
+                    <span class="paid-amount">₹{{ "%.2f"|format(package.destination.price * 80) }}</span>
+                    <a href="{{ url_for('download_ticket', b_type='package', booking_id=package.id) }}"
+                        class="btn-primary"
+                        style="padding: 5px 10px; font-size: 0.8rem; margin-top: 10px; display: inline-block;">Download
+                        Ticket</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Empty State -->
+    {% if not flights and not trains and not buses and not hotels and not packages %}
+    <div class="empty-state">
+        <i class="fa-solid fa-suitcase-rolling" style="font-size: 4rem; color: var(--border); margin-bottom: 20px;"></i>
+        <p>You haven't booked anything yet.</p>
+        <br>
+        <a href="{{ url_for('index') }}" class="btn-primary">Explore Options</a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

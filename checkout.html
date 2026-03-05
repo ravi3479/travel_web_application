@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout - SafarNaama India{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+    <div class="checkout-container">
+
+        <!-- Left: Payment Form -->
+        <div class="payment-section">
+            <h2>Secure Checkout</h2>
+            <p class="text-muted">Please complete your dummy payment below</p>
+
+            <div class="payment-tabs">
+                <div class="pay-tab active" data-target="cc-form"><i class="fa-regular fa-credit-card"></i> Credit/Debit
+                    Card</div>
+                <div class="pay-tab" data-target="upi-form"><i class="fa-solid fa-qrcode"></i> UPI</div>
+            </div>
+
+            <form action="{{ url_for('process_payment') }}" method="POST" id="checkout-form">
+
+                <div class="passenger-details-section" style="margin-bottom: 30px;">
+                    <h3 style="margin-bottom: 15px;">Traveler Details</h3>
+                    {% set count = details.passengers|default(details.guests|default(1)) | int %}
+                    {% for i in range(1, count + 1) %}
+                    <div class="passenger-block"
+                        style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                        <h4 style="margin-bottom: 10px; font-size: 0.95rem; color: var(--text-color);">Passenger/Guest
+                            {{ i }}</h4>
+                        <div class="form-row">
+                            <div class="form-group float-label half">
+                                <input type="text" name="passenger_{{ i }}_name" id="p_{{ i }}_name" required
+                                    placeholder=" ">
+                                <label for="p_{{ i }}_name">Full Name</label>
+                            </div>
+                            <div class="form-group float-label half">
+                                <input type="number" name="passenger_{{ i }}_age" id="p_{{ i }}_age" required
+                                    placeholder=" " min="1" max="120">
+                                <label for="p_{{ i }}_age">Age</label>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Credit Card dummy layout -->
+                <div id="cc-form" class="pay-method-block active">
+                    <div class="form-group float-label">
+                        <input type="text" id="card_name" required placeholder=" ">
+                        <label for="card_name">Name on Card</label>
+                    </div>
+                    <div class="form-group float-label">
+                        <input type="text" id="card_number" required placeholder=" " maxlength="19"
+                            oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\d{4})(?=\d)/g, '$1 ')">
+                        <label for="card_number">Card Number</label>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group float-label half">
+                            <input type="text" id="expiry" required placeholder=" " maxlength="5"
+                                oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/^(\d{2})(\d)/g, '$1/$2')">
+                            <label for="expiry">Expiry (MM/YY)</label>
+                        </div>
+                        <div class="form-group float-label half">
+                            <input type="password" id="cvv" required placeholder=" " maxlength="3">
+                            <label for="cvv">CVV</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UPI dummy layout -->
+                <div id="upi-form" class="pay-method-block">
+                    <div class="form-group float-label">
+                        <input type="text" id="upi_id" placeholder=" ">
+                        <label for="upi_id">Virtual Payment Address (UPI ID)</label>
+                    </div>
+                    <p class="text-muted small"><i class="fa-solid fa-info-circle"></i> E.g., username@upi or
+                        1234567890@paytm</p>
+                </div>
+
+                <div class="checkout-actions">
+                    <button type="submit" class="btn-pay"><i class="fa-solid fa-lock"></i> Pay ₹{{
+                        "%.2f"|format(option.price) }}</button>
+                    <p class="secure-text"><i class="fa-solid fa-shield-check"></i> 256-bit Dummy Encryption</p>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="summary-section">
+            <h3>Order Summary</h3>
+            <div class="summary-card">
+                <div class="summary-provider">
+                    <h4>{{ option.provider }}</h4>
+                </div>
+
+                <div class="summary-details">
+                    {% if details.type in ['flight', 'train', 'bus'] %}
+                    <div class="detail-row">
+                        <span class="label">Route:</span>
+                        <span class="value">{{ details.origin }} <i class="fa-solid fa-arrow-right small-icon"></i> {{
+                            details.destination }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Date:</span>
+                        <span class="value">{{ details.date }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Time:</span>
+                        <span class="value">{{ option.time }}</span>
+                    </div>
+                    {% if details.type == 'flight' %}
+                    <div class="detail-row">
+                        <span class="label">Passengers:</span>
+                        <span class="value">{{ details.passengers }}</span>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="detail-row">
+                        <span class="label">City:</span>
+                        <span class="value">{{ details.city }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Check-in:</span>
+                        <span class="value">{{ details.check_in }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Check-out:</span>
+                        <span class="value">{{ details.check_out }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Guests:</span>
+                        <span class="value">{{ details.guests }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="summary-total">
+                    <span>Total Amount</span>
+                    <span class="total-price">₹{{ "%.2f"|format(option.price) }}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabs = document.querySelectorAll('.pay-tab');
+        const blocks = document.querySelectorAll('.pay-method-block');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Toggle active classes
+                tabs.forEach(t => t.classList.remove('active'));
+                blocks.forEach(b => b.classList.remove('active'));
+
+                tab.classList.add('active');
+                document.getElementById(tab.getAttribute('data-target')).classList.add('active');
+
+                // Toggle required attributes to prevent form errors on hidden inputs
+                if (tab.getAttribute('data-target') === 'cc-form') {
+                    document.getElementById('card_name').required = true;
+                    document.getElementById('card_number').required = true;
+                    document.getElementById('expiry').required = true;
+                    document.getElementById('cvv').required = true;
+                    document.getElementById('upi_id').required = false;
+                } else {
+                    document.getElementById('card_name').required = false;
+                    document.getElementById('card_number').required = false;
+                    document.getElementById('expiry').required = false;
+                    document.getElementById('cvv').required = false;
+                    document.getElementById('upi_id').required = true;
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

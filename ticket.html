@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ticket - SafarNaama</title>
+    <style>
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .ticket-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #ff5722;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5722;
+        }
+
+        .flight-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .info-block {
+            flex: 1;
+        }
+
+        .info-block h3 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .info-block p {
+            margin: 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 12px;
+            color: #95a5a6;
+            border-top: 1px dashed #ccc;
+            padding-top: 20px;
+        }
+
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 10px 20px;
+            background-color: #ff5722;
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .print-btn:hover {
+            background-color: #e64a19;
+        }
+
+        @media print {
+            body {
+                background-color: #fff;
+                padding: 0;
+            }
+
+            .ticket-container {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ticket-container">
+        <div class="header">
+            <div class="logo">SafarNaama</div>
+            <div>
+                <h1>E-Ticket</h1>
+                <p>Booking ID: #SN-{{ booking.id }}-{{ b_type|upper }}</p>
+            </div>
+        </div>
+
+        <div class="flight-info">
+            {% if b_type in ['flight', 'train', 'bus'] %}
+            <div class="info-block">
+                <h3>From</h3>
+                <p>{{ booking.origin }}</p>
+            </div>
+            <div class="info-block" style="text-align: center;">
+                <h3>Date</h3>
+                <p>{{ booking.date.strftime('%d %b %Y') if booking.date else '' }}</p>
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: 4px;">{{ booking.provider }}</p>
+            </div>
+            <div class="info-block" style="text-align: right;">
+                <h3>To</h3>
+                <p>{{ booking.destination }}</p>
+            </div>
+            {% elif b_type == 'hotel' %}
+            <div class="info-block">
+                <h3>City/Hotel</h3>
+                <p>{{ booking.city }}</p>
+                <p style="font-size: 12px; color: #7f8c8d; margin-top: 4px;">{{ booking.provider }}</p>
+            </div>
+            <div class="info-block" style="text-align: center;">
+                <h3>Check-in</h3>
+                <p>{{ booking.check_in.strftime('%d %b %Y') if booking.check_in else '' }}</p>
+            </div>
+            <div class="info-block" style="text-align: right;">
+                <h3>Check-out</h3>
+                <p>{{ booking.check_out.strftime('%d %b %Y') if booking.check_out else '' }}</p>
+            </div>
+            {% elif b_type == 'package' %}
+            <div class="info-block">
+                <h3>Package</h3>
+                <p>{{ booking.destination.name if booking.destination else 'Package' }}</p>
+            </div>
+            <div class="info-block" style="text-align: right;">
+                <h3>Booking Date</h3>
+                <p>{{ booking.booking_date.strftime('%d %b %Y') if booking.booking_date else '' }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <h3>Traveler / Guest Details</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if p_details %}
+                    {% for p in p_details %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.age }}</td>
+                        <td><strong style="color: #27ae60;">Confirmed</strong></td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td>1</td>
+                        <td>{{ current_user.username }} (Primary passenger)</td>
+                        <td>-</td>
+                        <td><strong style="color: #27ae60;">Confirmed</strong></td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flight-info" style="margin-top: 30px;">
+            <div class="info-block">
+                <h3>Payment Status</h3>
+                <p style="color: #27ae60;">Paid</p>
+            </div>
+            {% if booking.price is defined %}
+            <div class="info-block" style="text-align: right;">
+                <h3>Total Amount</h3>
+                <p>₹ {{ "%.2f"|format(booking.price) }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="footer">
+            <p>Please carry a valid photo ID proof during your journey/stay.</p>
+            <p>This is a computer-generated document. No signature is required.</p>
+        </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()"><i class="fa fa-print"></i> Print / Download PDF</button>
+
+    <script>
+        // Optional: auto-trigger print when loaded
+        // window.onload = function() { window.print(); }
+    </script>
+
+</body>
+
+</html>

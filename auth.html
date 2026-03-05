@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}
+{% if is_login %}Login - SafarNaama{% else %}Register - SafarNaama{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card {% if not is_login %}auth-card-register{% endif %}">
+        <div class="auth-header">
+            <h2>{% if is_login %}Welcome Back{% else %}Join Us{% endif %}</h2>
+            <p>
+                {% if is_login %}Sign in to continue your journey.{% else %}Create an account to book your dream
+                vacation.{% endif %}
+            </p>
+        </div>
+
+        <form method="POST" class="auth-form" action="{{ url_for('login') if is_login else url_for('register') }}">
+
+            {% if not is_login %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter username">
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter password">
+            </div>
+
+            <button type="submit" class="btn-primary auth-btn">
+                {% if is_login %}Sign In{% else %}Create Account{% endif %}
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            {% if is_login %}
+            <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+            {% else %}
+            <p>Already have an account? <a href="{{ url_for('login') }}">Log in here</a></p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

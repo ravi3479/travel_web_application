@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore India - SafarNaama{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>Discover Incredible <span class="highlight">India</span></h1>
+        <p>Book flights, trains, buses, and hotels for your next grand adventure across the subcontinent.</p>
+    </div>
+
+    <!-- Booking Widget -->
+    <div class="booking-widget-container">
+        <div class="widget-tabs">
+            <div class="widget-tab active" data-target="tab-flight">
+                <i class="fa-solid fa-plane"></i> <span>Flights</span>
+            </div>
+            <div class="widget-tab" data-target="tab-train">
+                <i class="fa-solid fa-train"></i> <span>Trains</span>
+            </div>
+            <div class="widget-tab" data-target="tab-bus">
+                <i class="fa-solid fa-bus"></i> <span>Buses</span>
+            </div>
+            <div class="widget-tab" data-target="tab-hotel">
+                <i class="fa-solid fa-bed"></i> <span>Hotels</span>
+            </div>
+        </div>
+
+        <div class="widget-content">
+            <!-- Flights Form -->
+            <div class="tab-pane active" id="tab-flight">
+                <form action="{{ url_for('search', type='flight') }}" method="POST" class="booking-form">
+                    <div class="form-group-inline">
+                        <label for="flight-origin">From</label>
+                        <input type="text" id="flight-origin" name="origin" required placeholder="e.g., Delhi (DEL)">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="flight-dest">To</label>
+                        <input type="text" id="flight-dest" name="destination" required
+                            placeholder="e.g., Mumbai (BOM)">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="flight-date">Departure Date</label>
+                        <input type="date" id="flight-date" name="date" required>
+                    </div>
+                    <div class="form-group-inline" style="max-width: 120px;">
+                        <label for="flight-passengers">Passengers</label>
+                        <input type="number" id="flight-passengers" name="passengers" min="1" value="1" required>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <button type="submit" class="btn-primary">Search Flights</button>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-primary" style="display:flex; align-items:center;">Login
+                        to Book</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Trains Form -->
+            <div class="tab-pane" id="tab-train">
+                <form action="{{ url_for('search', type='train') }}" method="POST" class="booking-form">
+                    <div class="form-group-inline">
+                        <label for="train-origin">From Station</label>
+                        <input type="text" id="train-origin" name="origin" required placeholder="e.g., NDLS">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="train-dest">To Station</label>
+                        <input type="text" id="train-dest" name="destination" required placeholder="e.g., BCT">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="train-date">Date of Journey</label>
+                        <input type="date" id="train-date" name="date" required>
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="train-class">Class</label>
+                        <select id="train-class" name="class" required>
+                            <option value="1A">First AC (1A)</option>
+                            <option value="2A">Second AC (2A)</option>
+                            <option value="3A">Third AC (3A)</option>
+                            <option value="SL">Sleeper (SL)</option>
+                        </select>
+                    </div>
+                    <div class="form-group-inline" style="max-width: 120px;">
+                        <label for="train-passengers">Passengers</label>
+                        <input type="number" id="train-passengers" name="passengers" min="1" value="1" required>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <button type="submit" class="btn-primary">Search Trains</button>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-primary" style="display:flex; align-items:center;">Login
+                        to Book</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Buses Form -->
+            <div class="tab-pane" id="tab-bus">
+                <form action="{{ url_for('search', type='bus') }}" method="POST" class="booking-form">
+                    <div class="form-group-inline">
+                        <label for="bus-origin">Leaving from</label>
+                        <input type="text" id="bus-origin" name="origin" required placeholder="e.g., Bangalore">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="bus-dest">Going to</label>
+                        <input type="text" id="bus-dest" name="destination" required placeholder="e.g., Goa">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="bus-date">Date of Journey</label>
+                        <input type="date" id="bus-date" name="date" required>
+                    </div>
+                    <div class="form-group-inline" style="max-width: 120px;">
+                        <label for="bus-passengers">Passengers</label>
+                        <input type="number" id="bus-passengers" name="passengers" min="1" value="1" required>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <button type="submit" class="btn-primary">Search Buses</button>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-primary" style="display:flex; align-items:center;">Login
+                        to Book</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Hotels Form -->
+            <div class="tab-pane" id="tab-hotel">
+                <form action="{{ url_for('search', type='hotel') }}" method="POST" class="booking-form">
+                    <div class="form-group-inline">
+                        <label for="hotel-city">City or Location</label>
+                        <input type="text" id="hotel-city" name="city" required placeholder="e.g., Jaipur">
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="hotel-in">Check-in</label>
+                        <input type="date" id="hotel-in" name="check_in" required>
+                    </div>
+                    <div class="form-group-inline">
+                        <label for="hotel-out">Check-out</label>
+                        <input type="date" id="hotel-out" name="check_out" required>
+                    </div>
+                    <div class="form-group-inline" style="max-width: 120px;">
+                        <label for="hotel-guests">Guests</label>
+                        <input type="number" id="hotel-guests" name="guests" min="1" value="2" required>
+                    </div>
+                    {% if current_user.is_authenticated %}
+                    <button type="submit" class="btn-primary">Search Hotels</button>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-primary" style="display:flex; align-items:center;">Login
+                        to Book</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="destinations-section">
+    <h2 class="section-title">Popular Indian Packages</h2>
+    <div class="cards-grid">
+        {% for dest in destinations %}
+        <div class="destination-card">
+            <div class="card-image" style="background-image: url('{{ dest.image_url }}');">
+                <div class="card-price">₹{{ "%.2f"|format(dest.price * 80) }}</div> <!-- Display in INR roughly -->
+            </div>
+            <div class="card-content">
+                <h3>{{ dest.name }}</h3>
+                <p>{{ dest.description }}</p>
+                <div class="card-actions">
+                    {% if current_user.is_authenticated %}
+                    <form action="{{ url_for('book_package', destination_id=dest.id) }}" method="POST">
+                        <button type="submit" class="btn-primary">Book Package</button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-secondary">Login to Book</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p>No destinations found.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabs = document.querySelectorAll('.widget-tab');
+        const panes = document.querySelectorAll('.tab-pane');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and panes
+                tabs.forEach(t => t.classList.remove('active'));
+                panes.forEach(p => p.classList.remove('active'));
+
+                // Add active class to clicked tab
+                tab.classList.add('active');
+
+                // Show corresponding pane
+                const targetId = tab.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        // Set today's date as min for all date inputs to prevent past bookings
+        const today = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('input[type="date"]').forEach(input => {
+            input.setAttribute('min', today);
+        });
+    });
+</script>
+{% endblock %}

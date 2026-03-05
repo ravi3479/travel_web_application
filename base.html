@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Travel SafarNaama{% endblock %}</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;900&family=Lato:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Voice Assistant Button Styles */
+        .voice-assist-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.4);
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .voice-assist-btn:hover,
+        .voice-assist-btn:focus {
+            transform: scale(1.1);
+            background-color: #c0392b;
+            outline: 4px solid #f1c40f;
+            /* High contrast outline for accessibility */
+        }
+
+        .voice-assist-btn.listening {
+            animation: pulse-recording 1.5s infinite;
+            background-color: #2ecc71;
+            box-shadow: 0 6px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        @keyframes pulse-recording {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+            }
+
+            70% {
+                transform: scale(1.1);
+                box-shadow: 0 0 0 15px rgba(46, 204, 113, 0);
+            }
+
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+            }
+        }
+
+        /* Screen reader only text */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="logo">Safar<span>Naama</span> India</a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Explore</a></li>
+                {% if current_user.is_authenticated %}
+                <li><a href="{{ url_for('bookings') }}">My Bookings</a></li>
+                <li><a href="{{ url_for('logout') }}" class="btn-logout">Logout</a></li>
+                {% else %}
+                <li><a href="{{ url_for('login') }}" class="btn-login">Login / Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="content-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 SafarNaama India Travel Co. All rights reserved.</p>
+    </footer>
+
+    <!-- Voice Assistant UI -->
+    <button id="voiceAssistBtn" class="voice-assist-btn"
+        aria-label="Activate Voice Assistant to book flights, trains, buses, or hotels verbally"
+        title="Voice Assistant">
+        <i class="fa-solid fa-microphone"></i>
+        <span class="sr-only">Activate Voice Assistant to book flights, trains, buses, or hotels verbally</span>
+    </button>
+
+    <!-- Voice Assistant Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const voiceBtn = document.getElementById('voiceAssistBtn');
+
+            // Web Speech API interfaces
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                console.warn("Speech Recognition API not supported in this browser.");
+                voiceBtn.style.display = 'none';
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = 'en-IN'; // Indian English
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            let isRecording = false;
+
+            // Speech Synthesis Setup
+            const synth = window.speechSynthesis;
+            function speak(text) {
+                if (synth.speaking) {
+                    synth.cancel();
+                }
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-IN';
+                synth.speak(utterance);
+            }
+
+            // Speak welcome message when hovering/focusing first time (optional, maybe too noisy)
+            // But we definitely want to announce when activated
+            voiceBtn.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                    return;
+                }
+
+                speak("Listening for your booking request.");
+
+                // Small delay to allow speech synth to start before recording takes over mic
+                setTimeout(() => {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }, 1000);
+            });
+
+            recognition.onstart = function () {
+                isRecording = true;
+                voiceBtn.classList.add('listening');
+                voiceBtn.setAttribute('aria-label', 'Listening... click to stop recording');
+            };
+
+            recognition.onspeechend = function () {
+                recognition.stop();
+            };
+
+            recognition.onend = function () {
+                isRecording = false;
+                voiceBtn.classList.remove('listening');
+                voiceBtn.setAttribute('aria-label', 'Activate Voice Assistant to book flights, trains, buses, or hotels verbally');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                console.log('Result received: ' + transcript);
+                speak("Processing your request: " + transcript);
+
+                // Send transcript to backend parsing endpoint
+                fetch('/api/voice_parse', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: transcript })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            speak(data.message);
+                            if (data.redirect_url) {
+                                setTimeout(() => {
+                                    window.location.href = data.redirect_url;
+                                }, 5000); // Give time to read message before redirecting
+                            }
+                        } else if (data.status === 'incomplete') {
+                            speak(data.message + ". Please try again by pressing the voice button.");
+                        } else {
+                            speak("Sorry, I could not understand that. " + data.message);
+                        }
+                    })
+                    .catch((error) => {
+                        console.error('Error:', error);
+                        speak("Sorry, a network error occurred while processing your request.");
+                    });
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Error occurred in recognition: ' + event.error);
+                isRecording = false;
+                voiceBtn.classList.remove('listening');
+                if (event.error === 'no-speech') {
+                    speak("No speech was detected. Please try tapping the microphone again.");
+                } else if (event.error === 'audio-capture') {
+                    speak("Audio capture failed. Please check your microphone.");
+                } else if (event.error === 'not-allowed') {
+                    speak("Microphone access was denied. Please allow microphone access in your browser settings.");
+                } else {
+                    speak("An error occurred trying to listen. Please try again.");
+                }
+            };
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

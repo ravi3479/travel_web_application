@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results - SafarNaama India{% endblock %}
+
+{% block content %}
+<!-- Use keywords to dynamically fetch background from Unsplash -->
+<div class="dynamic-bg" id="search-bg" data-keyword="{{ bg_keyword }}">
+    <div class="bg-overlay"></div>
+</div>
+
+<div class="results-container">
+    <div class="results-header">
+        <a href="{{ url_for('index') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Search</a>
+        <h2>Great choices for your {% if type == 'flight' %}Flight{% elif type == 'train' %}Train{% elif type == 'bus'
+            %}Bus{% else %}Hotel{% endif %}</h2>
+
+        <div class="search-summary">
+            {% if type in ['flight', 'train', 'bus'] %}
+            <span><i class="fa-solid fa-location-dot"></i> {{ details.origin }} to {{ details.destination }}</span>
+            <span><i class="fa-regular fa-calendar"></i> {{ details.date }}</span>
+            {% if type == 'flight' %}<span><i class="fa-solid fa-users"></i> {{ details.passengers }}
+                Passenger(s)</span>{% endif %}
+            {% if type == 'train' %}<span><i class="fa-solid fa-ticket"></i> Class: {{ details.class }}</span>{% endif
+            %}
+            {% else %}
+            <span><i class="fa-solid fa-location-dot"></i> {{ details.city }}</span>
+            <span><i class="fa-regular fa-calendar-check"></i> {{ details.check_in }} - {{ details.check_out }}</span>
+            <span><i class="fa-solid fa-users"></i> {{ details.guests }} Guest(s)</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="results-list">
+        {% for option in options %}
+        <div class="result-card">
+            <div class="result-provider">
+                {% if type == 'flight' %}<i class="fa-solid fa-plane-departure icon-large"></i>{% endif %}
+                {% if type == 'train' %}<i class="fa-solid fa-train-subway icon-large"></i>{% endif %}
+                {% if type == 'bus' %}<i class="fa-solid fa-bus-simple icon-large"></i>{% endif %}
+                {% if type == 'hotel' %}<i class="fa-solid fa-hotel icon-large"></i>{% endif %}
+                <div>
+                    <h3>{{ option.provider }}</h3>
+                    {% if type in ['flight', 'train', 'bus'] %}
+                    <p class="time-text"><i class="fa-regular fa-clock"></i> {{ option.time }}</p>
+                    {% else %}
+                    <p class="rating-text"><i class="fa-solid fa-star" style="color:#FFD700;"></i> {{ option.rating }} /
+                        5.0</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="result-action">
+                <div class="price-display">₹{{ "%.2f"|format(option.price) }}</div>
+                <a href="{{ url_for('checkout', option_id=option.id) }}" class="btn-select">Select & Continue</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No options found for your search criteria. Please try different dates or locations.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const bgElement = document.getElementById('search-bg');
+        const keyword = bgElement.getAttribute('data-keyword');
+
+        // Fetch random high quality image from Unsplash Source API
+        // Encode URI component to handle spaces in cities like "New Delhi"
+        const imgUrl = `https://source.unsplash.com/1920x1080/?${encodeURIComponent(keyword)},india,landscape`;
+
+        bgElement.style.backgroundImage = `url('${imgUrl}')`;
+    });
+</script>
+{% endblock %}
